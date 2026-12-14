@@ -593,6 +593,7 @@ $('expf').onsubmit=async e=>{e.preventDefault();const b=e.submitter,m=$('xmsg'),
       const pw={};for(const r of rows){const o=G==='firma'?r.santier:r.firma,k=r.nume+'|'+o;pw[k]=pw[k]||{n:r.nume,f:o,z:0,o:0};pw[k].z++;pw[k].o+=r.ore}
       for(const v of Object.values(pw).sort((a,b)=>a.n.localeCompare(b.n,'ro')))tot.push([sn,v.n,v.f,v.z,Math.round(v.o*100)/100]);
       tot.push([sn+' — total','','',rows.length,Math.round(sum*100)/100]);tot.push([])}
+    if(L.length)tot.push(['TOTAL GENERAL','','',L.length,Math.round(L.reduce((t,r)=>t+r.ore,0)*100)/100]);
     const sub=dRo(A)+' – '+dRo(B)+(F?' · firma '+F:'')+(all?'':' · '+sel.join(', '));
     const base='Pontaj_'+[all?'toate_santierele':sel.length<=3?sel.join('_'):sel.length+'_santiere',F].filter(Boolean).join('_').replace(/[^\w\-]+/g,'_')+'_'+A+'_'+B;
     if(fmtX==='pdf'){const doc=buildPontajPdf(X.jsPDF,X.fR,X.fB,groups,tot,{titlu:'Pontaj DIGICABLE',sub,G,absRows,absSum,absHead:Object.values(MOT)},ZI,dRo);
@@ -601,6 +602,8 @@ $('expf').onsubmit=async e=>{e.preventDefault();const b=e.submitter,m=$('xmsg'),
     X.utils.book_append_sheet(wb,wt,'Totaluri');
     if(AB.length){const wa=X.utils.aoa_to_sheet([['Absențe '+sub],[],['Muncitor','Firmă',...Object.values(MOT)],...absSum,[],['Data','Ziua','Muncitor','Firmă','Șantier','Motiv','Salvat de'],...absRows]);
       wa['!cols']=[10,10,24,14,16,18,18].map(w=>({wch:w}));X.utils.book_append_sheet(wb,wa,'Absențe')}
+    // situația totală la început, apoi detaliul pe șantiere/firme
+    wb.SheetNames=[...['Totaluri','Absențe'].filter(n=>wb.SheetNames.includes(n)),...wb.SheetNames.filter(n=>n!=='Totaluri'&&n!=='Absențe')];
     const name='Pontaj_'+[all?'toate_santierele':sel.length<=3?sel.join('_'):sel.length+'_santiere',F].filter(Boolean).join('_').replace(/[^\w\-]+/g,'_')+'_'+A+'_'+B+'.xlsx';
     saveBlob(new Blob([X.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),name);
     m.className='msg okc';m.textContent='Descărcat: '+name+' ('+L.length+' rânduri).'}
