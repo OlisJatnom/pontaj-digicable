@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pontaj DIGICABLE</title>
+<meta name="theme-color" content="#ffcc00">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png?v=3">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pontaj">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f1ea;--ink:#17191d;--card:#fff;--line:#dcd8cc;--mute:#62656b;--hi:#ffcc00;--ok:#1d7a3c;--bad:#b3261e}
+@media(prefers-color-scheme:dark){:root{--bg:#15171b;--ink:#ecebe6;--card:#1f2227;--line:#33373e;--mute:#9a9ea6;--ok:#5ccf84;--bad:#ff8a80}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+h1,h2,.big{font-family:"Barlow Condensed",system-ui,sans-serif;font-weight:800;line-height:1.05;margin:0}
+header{background:var(--hi);color:#17191d;padding:calc(16px + env(safe-area-inset-top)) max(4vw,16px) 0}
+header .top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;max-width:900px;margin:auto}
+header small{font-weight:600;font-size:13px;opacity:.75;display:block}
+h1{font-size:clamp(30px,7vw,46px)}
+.stripe{height:12px;margin:14px calc(-1*max(4vw,16px)) 0;background:repeating-linear-gradient(-45deg,#17191d 0 14px,var(--hi) 14px 28px)}
+#net{display:none;max-width:900px;margin:12px auto 0;padding:10px 14px;border-radius:10px;background:#17191d;color:#ffcc00;font-weight:600;font-size:14px}
+#net.on{display:block}
+#rem{max-width:900px;margin:12px auto 0;padding:12px 14px;border-radius:12px;background:#b3261e;color:#fff;font-weight:600;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#rem button{background:#fff;color:#b3261e;border:0}
+nav{display:flex;gap:4px;max-width:900px;margin:16px auto 0;padding:0 max(4vw,16px)}
+nav button{flex:1}nav button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+main{max-width:900px;margin:auto;padding:16px max(4vw,16px)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+input,select,button{font:inherit;font-size:16px;color:inherit}
+input,select{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);width:100%}
+button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:8px 14px;cursor:pointer;font-weight:600}
+button.pri{background:var(--hi);color:#17191d;border-color:var(--hi)}button:disabled{opacity:.45}
+:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+.bar{display:flex;gap:8px;align-items:center;margin-bottom:14px}
+.date{font-size:19px;font-weight:600;flex:1;text-align:center}
+.defs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:8px;align-items:end;margin-bottom:14px}
+label.f{display:grid;gap:4px;font-size:13px;color:var(--mute);font-weight:600}
+.row{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,1fr)) 64px;gap:8px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.who{display:flex;gap:10px;align-items:center}.who input{width:24px;height:24px;min-height:0;flex:none;accent-color:#17191d}
+.nm{font-weight:600}.fm{font-size:13px;color:var(--mute)}
+.tag{font-size:12px;font-weight:600;padding:1px 7px;border-radius:6px;background:var(--hi);color:#17191d;margin-left:4px}
+.ore{font-family:"Barlow Condensed",system-ui;font-weight:800;font-size:26px;text-align:right}
+.row.off .t,.row.off .ore{opacity:.3}
+.obs{grid-column:2/-1}.obs input,.obs select{min-height:38px;font-size:15px}
+.mute{color:var(--mute);font-size:14px}
+.save{position:fixed;left:0;right:0;bottom:0;background:var(--ink);color:var(--bg);padding:12px max(4vw,16px) calc(12px + env(safe-area-inset-bottom))}
+.save .in{max-width:900px;margin:auto;display:flex;gap:12px;align-items:center;justify-content:space-between}
+.save .tot{font-family:"Barlow Condensed",system-ui;font-size:22px;font-weight:800}
+.msg{font-size:14px}.err{color:var(--bad)}.okc{color:var(--ok)}.save .okc{color:#7ee2a0}.save .err{color:#ff9a90}
+table{width:100%;border-collapse:collapse}th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:13px;color:var(--mute)}.n{text-align:right;white-space:nowrap}
+.add{display:grid;grid-template-columns:2fr 1.5fr 1.2fr auto;gap:8px;margin-bottom:14px}
+.kpi{display:flex;gap:24px;margin:6px 0 14px}.kpi .big{font-size:38px}
+#login{max-width:360px;margin:40px auto;display:grid;gap:12px}
+#sel{width:auto;min-height:36px;padding:4px 8px;margin:4px 0;background:#fff;color:#17191d;border-color:#17191d}
+[hidden]{display:none!important}
+.scroll{overflow-x:auto}
+.chk{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.chk label{display:flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:600;color:var(--ink);font-size:14px;cursor:pointer}
+.chk input{width:18px;height:18px;min-height:0;accent-color:#17191d}.mini{min-height:34px;padding:4px 10px;font-size:13px}
+.st{width:100%;border-collapse:collapse;font-size:14px}.st th,.st td{padding:8px 6px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+.st th:first-child,.st td:first-child{text-align:left;position:sticky;left:0;background:var(--card)}
+.st td button{min-height:34px;padding:4px 8px;font-size:13px;border-radius:8px;width:100%}
+.lz td,.lz th{padding:8px 6px;border-bottom:1px solid var(--line)}.lz tr.s{cursor:pointer;font-weight:600}.lz tr.d td{font-size:13px;color:var(--mute);padding-left:16px}
+.st .ok{background:#1d7a3c;color:#fff;border-color:#1d7a3c}.st .no{background:#b3261e;color:#fff;border-color:#b3261e}.st .dum{color:var(--mute)}
+.pbtn{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:10px;background:var(--hi);color:#17191d;font-weight:600;cursor:pointer}
+.pzg{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin-top:10px}
+.pzg button{padding:0;border:0;min-height:0;aspect-ratio:1;border-radius:10px;overflow:hidden;position:relative;background:var(--line)}
+.pzg img{width:100%;height:100%;object-fit:cover;display:block}
+.pzg small{position:absolute;left:4px;bottom:4px;background:#17191dcc;color:#fff;font-size:11px;padding:1px 5px;border-radius:5px}
+#pzv{position:fixed;inset:0;background:#000e;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:10px;color:#fff}
+#pzv img{max-width:100%;max-height:80vh;border-radius:8px}
+.adm{display:grid;gap:14px}.adm h2{font-size:24px;margin-bottom:10px}
+.g4{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;align-items:end}
+.g3{display:grid;grid-template-columns:1.4fr 1.4fr auto;gap:8px;align-items:end}
+#invres{margin-top:12px;padding:12px;border-radius:10px;background:var(--bg);border:1px dashed var(--line)}
+#invlink{font-family:ui-monospace,monospace;font-size:14px;overflow-wrap:anywhere;margin:6px 0 10px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}.btns a{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:10px;background:#25d366;color:#fff;font-weight:600;text-decoration:none}
+#redeem{max-width:400px;margin:40px auto;display:grid;gap:12px}
+@media(max-width:640px){.g4,.g3{grid-template-columns:1fr 1fr}.g4 label:first-child,.g3 label:first-child{grid-column:1/-1}.g4 button,.g3 button{grid-column:1/-1}}
+@media(max-width:640px){.row{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:6px}.row .who{grid-column:1/3}.row .ore{grid-column:3;grid-row:1}.obs{grid-column:1/-1}
+ .defs{grid-template-columns:repeat(3,minmax(0,1fr))}.defs button{grid-column:1/-1}.add{grid-template-columns:1fr 1fr}.add input:first-child{grid-column:1/-1}.hdr{display:none}}
+</style>
+</head>
+<body>
+<header><div class="top"><div><small>Pontaj · DIGICABLE</small><h1 id="site">Pontaj</h1></div><div style="font-size:14px;text-align:right"><span id="sef"></span><br><select id="sel" hidden aria-label="Șantier"></select><br><a href="#" id="out" hidden style="color:inherit">ieșire</a></div></div><div class="stripe"></div></header>
+<div style="padding:0 max(4vw,16px)"><div id="net" role="status"></div><div id="rem" role="alert" hidden><span id="remt"></span><button id="remb">Pontează acum</button></div></div>
+
+<form id="login" class="card"><h2 style="font-size:28px">Intră cu PIN-ul</h2><input id="pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="PIN" required><button class="pri">Intră</button><div id="lmsg" class="msg err"></div></form>
+
+<form id="redeem" class="card" hidden><h2 style="font-size:28px">Bine ai venit!</h2><p id="rinfo" class="mute" style="margin:0">Se verifică invitația…</p>
+ <div id="rfields" hidden style="display:grid;gap:12px">
+  <label class="f">Numele tău<input id="rN" autocomplete="name" required maxlength="60"></label>
+  <label class="f">Alege un PIN (6–10 cifre)<input id="rP" type="password" inputmode="numeric" autocomplete="new-password" required minlength="6" maxlength="10" pattern="\d{6,10}"></label>
+  <label class="f">Repetă PIN-ul<input id="rP2" type="password" inputmode="numeric" autocomplete="new-password" required></label>
+  <button class="pri">Creează contul</button>
+ </div><div id="rmsg" class="msg err"></div></form>
+
+<div id="app" hidden>
+<nav><button data-v="pontaj" class="on">Pontaj zilnic</button><button data-v="echipa">Echipă</button><button data-v="raport">Raport lunar</button><button data-v="admin" id="navadm" hidden>Admin</button></nav>
+<main>
+ <section id="v-pontaj">
+  <div class="bar"><button id="prev" aria-label="Ziua anterioară">‹</button><div class="date" id="dlabel"></div><button id="next" aria-label="Ziua următoare">›</button><input type="date" id="dpick" style="width:auto"></div>
+  <div class="defs card"><label class="f">Început<input type="time" id="dS"></label><label class="f">Sfârșit<input type="time" id="dE"></label><label class="f">Pauză (min)<input type="number" id="dP" min="0" step="5"></label><button id="apply">Aplică la toți prezenții</button></div>
+  <div class="bar" style="flex-wrap:wrap"><button id="caieri" type="button">Ca ieri</button><button id="toti" type="button">Bifează toți</button><span class="mute" id="cmsg"></span></div>
+  <div class="card"><div class="row hdr mute" style="font-weight:600"><div>Muncitor (bifă = prezent)</div><div>Început</div><div>Sfârșit</div><div>Pauză</div><div class="n">Ore</div></div><div id="list"></div></div>
+  <p class="mute" id="last"></p>
+  <div class="card" id="pz"><div class="bar" style="margin:0"><h2 style="font-size:24px;flex:1">Poze <span class="mute" id="pzn"></span></h2>
+   <label class="pbtn">Adaugă poze<input type="file" accept="image/*" multiple hidden id="pzf"></label></div>
+   <input id="pzd" maxlength="200" placeholder="Descriere pentru pozele adăugate (opțional)" style="margin-top:10px">
+   <div class="pzg" id="pzg"></div><p class="msg" id="pzm"></p></div>
+ </section>
+ <section id="v-echipa" hidden>
+  <form class="add card" id="addf"><input id="aN" placeholder="Nume și prenume" required><input id="aF" value="DIGICABLE" placeholder="Firmă"><select id="aT"><option value="angajat">Angajat</option><option value="subcontractor">Subcontractor</option></select><button class="pri">Adaugă</button></form>
+  <p class="msg err" id="emsg"></p>
+  <div class="card"><table><thead><tr><th>Nume</th><th>Firmă</th><th>Tip</th><th></th></tr></thead><tbody id="wl"></tbody></table></div>
+ </section>
+ <section id="v-raport" hidden>
+  <div class="bar"><input type="month" id="mp" style="width:auto"></div>
+  <div class="kpi"><div><div class="big" id="kO">0</div><div class="mute">ore</div></div><div><div class="big" id="kZ">0</div><div class="mute">zile-om</div></div><div><div class="big" id="kM">0</div><div class="mute">oameni</div></div></div>
+  <div class="card"><table><thead><tr><th>Muncitor</th><th>Firmă</th><th class="n">Zile</th><th class="n">Ore</th><th>Absențe</th></tr></thead><tbody id="rb"></tbody></table></div>
+ </section>
+ <section id="v-admin" hidden class="adm">
+  <div class="card"><div class="bar" style="margin:0 0 10px"><h2 style="flex:1;margin:0">Stare pontaj</h2><button id="stp" type="button" aria-label="Săptămâna anterioară">‹</button><button id="stn" type="button" aria-label="Săptămâna următoare">›</button></div>
+   <div class="scroll"><table class="st"><thead id="sth"></thead><tbody id="stb"></tbody></table></div>
+   <p class="mute" style="margin:8px 0 0">Verde = pontat (nr. oameni), roșu = lipsă. Atinge o căsuță ca să deschizi ziua respectivă.</p></div>
+  <div class="card"><div class="bar" style="margin:0 0 10px;flex-wrap:wrap"><h2 style="flex:1;margin:0">Pontaj la zi</h2>
+   <select id="lzP" style="width:auto"><option value="luna">Luna curentă</option><option value="prec">Luna trecută</option><option value="tot">De la început</option></select></div>
+   <div class="scroll"><table class="lz" style="width:100%;border-collapse:collapse"><thead><tr><th style="text-align:left">Șantier</th><th class="n">Oameni</th><th class="n">Zile-om</th><th class="n">Ore</th><th class="n">Ultima zi</th></tr></thead><tbody id="lzb"></tbody><tfoot id="lzf"></tfoot></table></div>
+   <p class="mute" style="margin:8px 0 0">Atinge un șantier ca să vezi orele fiecărui om.</p></div>
+  <form class="card" id="sitef"><h2>Șantier nou</h2><div class="g4">
+   <label class="f">Nume șantier<input id="sN" required maxlength="40" placeholder="ex. Trebsen"></label>
+   <label class="f">Data de început<input id="sD" type="date" required></label>
+   <label class="f">Început<input id="sS" type="time" value="07:00"></label>
+   <label class="f">Sfârșit<input id="sE" type="time" value="16:00"></label>
+   <label class="f">Pauză (min)<input id="sP" type="number" min="0" step="5" value="30"></label>
+   <button class="pri">Adaugă</button></div><p class="msg" id="smsg2"></p></form>
+  <form class="card" id="invf"><h2>Invită pe cineva</h2><div class="g3">
+   <label class="f">Pentru<select id="iS"></select></label>
+   <label class="f">Nume (opțional)<input id="iN" maxlength="60" placeholder="ex. Ion Popescu"></label>
+   <button class="pri">Creează invitația</button></div>
+   <div id="invres" hidden><div class="mute">Trimite acest link (merge o singură dată, 7 zile):</div><div id="invlink"></div>
+    <div class="btns"><button type="button" id="invcopy">Copiază mesajul</button><a id="invwa" href="#" target="_blank" rel="noopener">Trimite pe WhatsApp</a></div></div>
+   <p class="msg" id="imsg"></p></form>
+  <form class="card" id="expf"><h2>Descarcă pontaj</h2>
+   <div class="f" style="margin-bottom:10px"><span>Șantiere <button type="button" class="mini" id="xAll">Toate</button> <button type="button" class="mini" id="xNone">Niciunul</button></span><div id="xSs" class="chk"></div></div>
+   <div class="btns" style="margin-bottom:10px"><button type="button" class="mini" data-p="luna">Luna curentă (la zi)</button><button type="button" class="mini" data-p="prec">Luna trecută</button><button type="button" class="mini" data-p="tot">De la început (la zi)</button></div>
+   <div class="g4">
+   <label class="f">Firmă<select id="xF"><option value="">Toate firmele</option></select></label>
+   <label class="f">Câte o foaie pe<select id="xG"><option value="santier">Șantier</option><option value="firma">Firmă</option></select></label>
+   <label class="f">De la<input id="xA" type="date" required></label>
+   <label class="f">Până la<input id="xB" type="date" required></label>
+   <button class="pri" data-fmt="xlsx">Descarcă Excel</button><button class="pri" data-fmt="pdf">Descarcă PDF</button></div>
+   <p class="mute" style="margin:8px 0 0">Fișierul are câte o foaie pentru fiecare șantier sau pentru fiecare firmă (cum alegi), plus o foaie de totaluri.</p><p class="msg" id="xmsg"></p></form>
+  <form class="card" id="delf" style="border-color:var(--bad)"><h2>Șterge șantier</h2>
+   <p class="mute" style="margin-top:0">Șterge definitiv șantierul, șefii lui, muncitorii, tot pontajul și invitațiile. Nu se poate anula.</p>
+   <div class="g3"><label class="f">Șantier<select id="dS2"></select></label>
+   <label class="f">Scrie numele exact, pentru confirmare<input id="dC" autocomplete="off"></label>
+   <button style="background:var(--bad);color:#fff;border-color:var(--bad)">Șterge definitiv</button></div><p class="msg" id="dmsg"></p></form>
+  <div class="card"><h2>Invitații trimise</h2><table><thead><tr><th>Cod</th><th>Pentru</th><th>Nume</th><th>Creată</th><th>Stare</th></tr></thead><tbody id="invl"></tbody></table></div>
+ </section>
+</main>
+<div id="pzv" hidden><img id="pzi" alt=""><div id="pzt" style="max-width:600px;text-align:center"></div><button id="pzx" type="button">Închide</button></div>
+<div class="save" id="sb"><div class="in"><div><div class="tot" id="tot"></div><div class="msg" id="sm"></div></div><button class="pri" id="save" disabled>Salvează ziua</button></div></div>
+</div>
+
+<script>
+{
+// Serverul (Google Apps Script). Interfața stă aici, pe telefon; datele în Google Sheet.
+const API_URL='https://script.google.com/macros/s/AKfycbyW5BdagGDyyYEvVx3Xd9Edkv2HacgqaRHQOTC8gbN0K_Fbd73MQZfq3v-eZCJJa7ANuA/exec';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const mins=t=>{const m=/^(\d{1,2}):(\d{2})$/.exec(t||'');return m?+m[1]*60+ +m[2]:null};
+const hrs=(s,e,p)=>{const a=mins(s),b=mins(e);if(a==null||b==null)return 0;let d=b-a;if(d<0)d+=1440;d-=(+p||0);return Math.max(0,Math.round(d/60*100)/100)};
+const fmt=h=>(Math.round(h*100)/100).toLocaleString('ro-RO');
+const ZI=['duminică','luni','marți','miercuri','joi','vineri','sâmbătă'];
+const S={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+
+class AppErr extends Error{}           // eroare de la server (PIN greșit etc.)
+/* Google lasă uneori câte o cerere „agățată” zeci de secunde. Citirile se reîncearcă automat după câteva secunde;
+   scrierile au doar o limită de timp (salvarea zilei intră atunci în coada de pe telefon și se retrimite). */
+const CITIRI=new Set(['apiLogin','apiDay','apiMonth','apiFirme','apiInvites','apiInviteInfo','apiExport','list','get']);
+async function post(url,body,fn){const tl=CITIRI.has(fn)?[7000,12000,25000]:[fn==='upload'?120000:45000];
+  for(let i=0;i<tl.length;i++){const ac=new AbortController(),to=setTimeout(()=>ac.abort(),tl[i]);
+    try{const r=await fetch(url,{method:'POST',body,redirect:'follow',signal:ac.signal});const j=await r.json();clearTimeout(to);return j}
+    catch(e){clearTimeout(to);if(i===tl.length-1||!navigator.onLine)throw new TypeError('offline')}}}
+async function api(fn,...args){         // TypeError = fără semnal / fără răspuns
+  const j=await post(API_URL,JSON.stringify({fn,args}),fn);
+  if(!j.ok)throw new AppErr(j.error||'Eroare');return j.data}
+const offline=e=>e instanceof TypeError;
+
+let LOCKN=2,SANTS=[],MASTER=false,SANT='',PIN=null,cfg={},workers=[],dayE=new Map(),draft=new Map(),dirty=false,busy=false,day=iso(new Date()),pendingDay=false;
+
+/* ---------- coada de trimitere (pontaje salvate fără semnal) ---------- */
+const Q=()=>S.get('dg_queue')||[];
+function qPut(item){const q=Q().filter(x=>!(x.sant===item.sant&&x.day===item.day));q.push(item);S.set('dg_queue',q);net()}
+function net(msg){const n=Q().length,el=$('net');
+  const t=msg||(n?`${n} ${n===1?'zi salvată':'zile salvate'} pe telefon — se trimit automat când ai semnal.`:(!navigator.onLine?'Fără semnal. Poți ponta în continuare; datele se trimit când revine internetul.':''));
+  el.textContent=t;el.classList.toggle('on',!!t)}
+let flushing=false;
+async function flush(){flushPoze();if(flushing||!PIN||!Q().length)return;flushing=true;
+  try{for(const it of Q()){
+      try{await api('apiSaveDay',PIN,it.day,it.list,it.sant,true);S.set('dg_queue',Q().filter(x=>!(x.sant===it.sant&&x.day===it.day)));
+        if(it.sant===SANT&&it.day===day&&!dirty)loadDay()}
+      catch(e){if(offline(e))break;net('Un pontaj salvat pe telefon a fost refuzat: '+e.message);break}}}
+  finally{flushing=false;net()}}
+addEventListener('online',()=>{net();flush()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&PIN)checkPrev()});addEventListener('offline',()=>net());
+setInterval(flush,60000);
+
+/* ---------- login ---------- */
+function applyLogin(r){cfg=r.cfg;workers=r.workers;SANT=cfg.santier;SANTS=r.santiere||[SANT];MASTER=!!r.master;LOCKN=r.blocare??2;$('navadm').hidden=!MASTER;
+  const sl=$('sel');sl.hidden=!r.master;if(r.master)sl.innerHTML=r.santiere.map(x=>`<option${x===SANT?' selected':''}>${esc(x)}</option>`).join('');
+  $('site').textContent=cfg.santier;$('sef').textContent=r.sef;$('out').hidden=false;$('dS').value=cfg.start;$('dE').value=cfg.stop;$('dP').value=cfg.pauza;
+  $('login').hidden=true;$('app').hidden=false;$('mp').value=day.slice(0,7);renderW();loadDay();flush();checkPrev()}
+async function login(p,sant){$('lmsg').textContent='Se verifică…';
+  const want=sant||S.get('dg_sant')||'';
+  try{const r=await api('apiLogin',p,want);PIN=p;S.set('dg_pin',p);S.set('dg_sant',r.cfg.santier);S.set('dg_login_'+r.cfg.santier,r);S.set('dg_login_last',r.cfg.santier);applyLogin(r)}
+  catch(e){
+    const c=S.get('dg_login_'+(want||S.get('dg_login_last')));
+    if(offline(e)&&c&&S.get('dg_pin')===p){PIN=p;applyLogin(c);net()}
+    else{$('lmsg').textContent=offline(e)?'Fără semnal. Prima intrare pe acest telefon are nevoie de internet.':e.message;if(!offline(e)){S.set('dg_pin',null)}}}}
+$('login').onsubmit=e=>{e.preventDefault();login($('pin').value.trim())};
+$('out').onclick=e=>{e.preventDefault();if(Q().length&&!confirmOut())return;['dg_pin','dg_sant'].forEach(k=>S.set(k,null));location.reload()};
+function confirmOut(){net('Ai pontaje netrimise. Așteaptă semnal înainte să ieși.');return false}
+$('sel').onchange=e=>{if(dirty){e.target.value=SANT;sm('Salvează întâi ziua curentă.','err');return}
+  login(PIN,e.target.value).then(()=>{if(!$('v-raport').hidden)loadMonth()})};
+const savedPin=S.get('dg_pin');if(savedPin&&!/^#inv=/.test(location.hash))login(savedPin);
+
+/* ---------- tab-uri ---------- */
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{const v=b.dataset.v;
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+  for(const s of ['pontaj','echipa','raport','admin'])$('v-'+s).hidden=s!==v;$('sb').hidden=v!=='pontaj';if(v==='raport')loadMonth();if(v==='admin')loadAdmin()});
+
+/* ---------- pontaj ---------- */
+const sm=(t,c)=>{$('sm').className='msg '+(c||'');$('sm').textContent=t||''};
+async function loadDay(){loadPoze();$('cmsg').textContent='';$('dpick').max=MASTER?'':iso(new Date());$('pzf').disabled=viitor();$('pzf').parentElement.style.opacity=viitor()?.45:'';const d=new Date(day+'T12:00');$('dlabel').textContent=ZI[d.getDay()]+', '+d.toLocaleDateString('ro-RO',{day:'numeric',month:'long'});$('dpick').value=day;
+  const key='dg_day_'+SANT+'_'+day,q=Q().find(x=>x.sant===SANT&&x.day===day);sm('');
+  if(q){pendingDay=true;setDay(q.list.filter(x=>x.prez).map(x=>({...x,act:'pe telefon',sef:'netrimis'})),q.list.filter(x=>!x.prez&&x.abs).map(x=>({id:x.id,nume:x.nume,motiv:x.abs})));sm('Salvat pe telefon, netrimis încă.');return}
+  pendingDay=false;const c=S.get(key);
+  if(c)setDay(...ndz(c));else $('list').innerHTML='<p class="mute">Se încarcă…</p>';
+  try{const L=await api('apiDay',PIN,day,SANT,true);S.set(key,L);if(!dirty&&!Q().find(x=>x.sant===SANT&&x.day===day))setDay(...ndz(L))}
+  catch(e){if(offline(e)){if(!c)setDay([],[]);net()}else $('list').innerHTML='<p class="msg err">'+esc(e.message)+'</p>'}}
+/* absențe: motiv opțional la omul nebifat (nu intră în ore) */
+const MOT={CO:'Concediu odihnă',CM:'Concediu medical',CFP:'Fără plată',NEM:'Nemotivat'};
+const ndz=x=>Array.isArray(x)?[x,[]]:[x.L||[],x.abs||[]];   // răspuns vechi (listă) sau nou ({L,abs})
+let dayA=[];
+function setDay(list,abs=dayA){dayA=abs;dayE=new Map(list.map(x=>[x.id,x]));draft=new Map();const am=new Map(abs.map(x=>[x.id,x.motiv]));
+  const ids=new Set(workers.filter(w=>w.activ).map(w=>w.id));for(const id of dayE.keys())ids.add(id);for(const id of am.keys())ids.add(id);
+  for(const id of ids){const x=dayE.get(id);draft.set(id,x?{prez:true,start:x.start,stop:x.stop,pauza:x.pauza,obs:x.obs||'',abs:''}:{prez:false,start:cfg.start,stop:cfg.stop,pauza:cfg.pauza,obs:'',abs:am.get(id)||''})}
+  dirty=false;render();const l=list.map(x=>(x.act||'')+' · '+(x.sef||'')).sort().pop();$('last').textContent=list.length&&l?'Ultima salvare: '+l:'Ziua nu a fost pontată încă.'}
+const viitor=()=>!MASTER&&day>iso(new Date());
+const locked=()=>viitor()||(!MASTER&&(Date.parse(iso(new Date()))-Date.parse(day))/864e5>LOCKN);
+const wOf=id=>workers.find(w=>w.id===id)||{id,nume:dayE.get(id)?.nume||dayA.find(x=>x.id===id)?.nume||'?',firma:dayE.get(id)?.firma||'',tip:''};
+function render(){const L=locked(),dis=L?' disabled':'';$('apply').disabled=L;$('caieri').disabled=L;$('toti').disabled=L;const ws=[...draft.keys()].map(wOf).sort((a,b)=>a.nume.localeCompare(b.nume,'ro'));
+  $('list').innerHTML=ws.length?ws.map(w=>{const r=draft.get(w.id);return `<div class="row${r.prez?'':' off'}" data-id="${esc(w.id)}">
+   <label class="who"><input type="checkbox" data-f="prez"${r.prez?' checked':''}${dis}><span><span class="nm">${esc(w.nume)}</span>${w.tip==='subcontractor'?'<span class="tag">sub</span>':''}<br><span class="fm">${esc(w.firma)}</span></span></label>
+   <input class="t" type="time" data-f="start" value="${esc(r.start)}" aria-label="Început"${dis}><input class="t" type="time" data-f="stop" value="${esc(r.stop)}" aria-label="Sfârșit"${dis}>
+   <input class="t" type="number" min="0" step="5" data-f="pauza" value="${esc(r.pauza)}" aria-label="Pauză"${dis}><div class="ore">${r.prez?fmt(hrs(r.start,r.stop,r.pauza)):'–'}</div>
+   <div class="obs">${r.prez?`<input data-f="obs" placeholder="Observații" value="${esc(r.obs)}" maxlength="200"${dis}>`:
+     `<select data-f="abs" aria-label="Motiv absență"${dis}><option value="">Absent — motiv (opțional)</option>${Object.entries(MOT).map(([k,v])=>`<option value="${k}"${r.abs===k?' selected':''}>${v}</option>`).join('')}</select>`}</div></div>`}).join(''):'<p class="mute">Adaugă oamenii în tab-ul Echipă.</p>';tot();
+  if(L)sm(viitor()?'Nu poți ponta în avans.':'Zi blocată — mai veche de '+LOCKN+' zile. Doar contul master o mai poate corecta.','err')}
+function tot(){let h=0,n=0;for(const r of draft.values())if(r.prez){n++;h+=hrs(r.start,r.stop,r.pauza)}
+  $('tot').textContent=fmt(h)+' ore · '+n+(n===1?' om':' oameni');$('save').disabled=!dirty||busy||locked();if(dirty&&!busy)sm('Modificări nesalvate')}
+$('list').addEventListener('input',e=>{const f=e.target.dataset.f,row=e.target.closest('.row');if(!f||!row)return;const r=draft.get(row.dataset.id);
+  r[f]=f==='prez'?e.target.checked:f==='pauza'?Math.max(0,+e.target.value||0):e.target.value;row.classList.toggle('off',!r.prez);
+  row.querySelector('.ore').textContent=r.prez?fmt(hrs(r.start,r.stop,r.pauza)):'–';dirty=true;tot();if(f==='prez')render()});
+$('apply').onclick=()=>{for(const r of draft.values())if(r.prez){r.start=$('dS').value;r.stop=$('dE').value;r.pauza=Math.max(0,+$('dP').value||0)}dirty=true;render()};
+$('toti').onclick=()=>{for(const r of draft.values())r.prez=true;dirty=true;$('cmsg').textContent='Toți bifați — debifează pe cine lipsește.';render()};
+$('caieri').onclick=async()=>{const b=$('caieri');b.disabled=true;$('cmsg').textContent='Caut ultima zi pontată…';
+  try{const d=new Date(day+'T12:00');let L=null,ds='';
+    for(let i=1;i<=7&&!L;i++){d.setDate(d.getDate()-1);ds=iso(d);const k='dg_day_'+SANT+'_'+ds;
+      let x=null;try{x=await api('apiDay',PIN,ds,SANT);S.set(k,x)}catch(e){if(!offline(e))throw e;x=S.get(k)}
+      if(x&&x.length)L=x}
+    if(!L){$('cmsg').textContent='Nu am găsit nicio zi pontată în ultimele 7 zile.';return}
+    const m=new Map(L.map(x=>[x.id,x]));let n=0;
+    for(const [id,r] of draft){const x=m.get(id);if(x){r.prez=true;r.start=x.start;r.stop=x.stop;r.pauza=x.pauza;n++}else r.prez=false}
+    dirty=true;render();const z=new Date(ds+'T12:00');
+    $('cmsg').textContent='Copiat din '+ZI[z.getDay()]+', '+z.toLocaleDateString('ro-RO',{day:'numeric',month:'long'})+': '+n+(n===1?' om':' oameni')+'. Verifică și salvează.'}
+  catch(e){$('cmsg').textContent=e.message}
+  finally{b.disabled=locked()}};
+const go=n=>{if(dirty){sm('Salvează întâi ziua curentă.','err');return}const d=new Date(day+'T12:00');d.setDate(d.getDate()+n);day=iso(d);loadDay()};
+$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
+$('dpick').onchange=e=>{if(dirty){e.target.value=day;go(0);return}if(e.target.value){day=e.target.value;loadDay()}};
+$('save').onclick=async()=>{
+  const list=[...draft].map(([id,r])=>({id,...r,abs:r.prez?'':(r.abs||''),nume:wOf(id).nume}));
+  const bad=list.find(x=>x.prez&&(mins(x.start)==null||mins(x.stop)==null));if(bad){sm('Lipsește ora pentru '+bad.nume,'err');return}
+  busy=true;tot();sm('Se salvează…');
+  try{const L=await api('apiSaveDay',PIN,day,list,SANT,true);S.set('dg_day_'+SANT+'_'+day,L);
+    S.set('dg_queue',Q().filter(x=>!(x.sant===SANT&&x.day===day)));net();setDay(...ndz(L));sm('Salvat ✓','okc');if(day===prevDay)checkPrev()}
+  catch(e){if(offline(e)){qPut({sant:SANT,day,list,ts:Date.now()});dirty=false;if(day===prevDay)$('rem').hidden=true;sm('Salvat pe telefon ✓ — se trimite când ai semnal.','okc')}
+    else sm(e.message,'err')}
+  busy=false;tot()};
+
+/* ---------- reminder: ziua lucrătoare precedentă nepontată ---------- */
+let prevDay='';
+function lastWorkday(){const d=new Date();d.setHours(12);do d.setDate(d.getDate()-1);while(d.getDay()===0);return iso(d)}
+async function checkPrev(){const p=lastWorkday(),s=SANT;prevDay=p;
+  if(cfg.dataStart&&p<cfg.dataStart){$('rem').hidden=true;return}
+  if(Q().find(x=>x.sant===s&&x.day===p)){$('rem').hidden=true;return}
+  try{const L=await api('apiDay',PIN,p,s);S.set('dg_day_'+s+'_'+p,L);if(s!==SANT)return;
+    const d=new Date(p+'T12:00');
+    $('remt').textContent='⚠ Nu ai completat pontajul pentru '+ZI[d.getDay()]+', '+d.toLocaleDateString('ro-RO',{day:'numeric',month:'long'})+'.';
+    $('rem').hidden=L.length>0}
+  catch(e){}}
+$('remb').onclick=()=>{if(dirty){sm('Salvează întâi ziua curentă.','err');return}
+  document.querySelector('nav button[data-v=pontaj]').click();day=prevDay;loadDay();scrollTo(0,0)};
+
+/* ---------- poze (Drive-ul partajat al firmei, prin scriptul de poze) ---------- */
+const PHOTO_URL='https://script.google.com/macros/s/AKfycbwYzQ2o1je1NN3IKPvb5syLRB-ldSp0hB_pYhZwHlvApfeK80Sy1zyCvZQFPSgMyxBo/exec',MAX_POZE=10;
+async function papi(fn,extra,sant){
+  const j=await post(PHOTO_URL,JSON.stringify({fn,pin:PIN,santier:sant||SANT,...extra}),fn);
+  if(!j.ok)throw new AppErr(j.error||'Eroare');return j.data}
+let idbP=null;
+function idb(){return idbP||(idbP=new Promise((ok,ko)=>{const r=indexedDB.open('pontaj-digicable',1);r.onupgradeneeded=()=>r.result.createObjectStore('poze',{keyPath:'k',autoIncrement:true});r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)}))}
+async function pq(mode,arg){const db=await idb();return new Promise((ok,ko)=>{const t=db.transaction('poze',mode==='all'?'readonly':'readwrite'),s=t.objectStore('poze');
+  const r=mode==='all'?s.getAll():mode==='add'?s.add(arg):s.delete(arg);r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)})}
+async function shrink(file,max,q){let bmp;
+  try{bmp=await createImageBitmap(file,{imageOrientation:'from-image'})}catch(e){bmp=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=URL.createObjectURL(file)})}
+  const w=bmp.width,h=bmp.height,k=Math.min(1,max/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);
+  c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return c.toDataURL('image/jpeg',q).split(',')[1]}
+let pozeServer=[],pozeKey='';
+const pm=(t,c)=>{$('pzm').className='msg '+(c||'');$('pzm').textContent=t||''};
+async function renderPoze(){let local=[];try{local=(await pq('all')).filter(x=>x.sant===SANT&&x.day===day)}catch(e){}
+  const n=pozeServer.length+local.length;$('pzn').textContent=n?`(${n}/${MAX_POZE})`:'';
+  $('pzg').innerHTML=pozeServer.map(p=>`<button type="button" data-id="${esc(p.id)}" title="${esc(p.desc)}"><img alt="" src="data:image/jpeg;base64,${esc(p.thumb)}"><small>${esc(p.ora)}</small></button>`).join('')+
+    local.map(p=>`<button type="button" data-k="${p.k}"><img alt="" src="data:image/jpeg;base64,${esc(p.thumb)}"><small>netrimisă</small></button>`).join('')}
+async function loadPoze(){const key=SANT+'|'+day;pozeKey=key;pozeServer=[];pm('');renderPoze();
+  try{const L=await papi('list',{data:day});if(pozeKey===key){pozeServer=L;renderPoze()}}
+  catch(e){if(!offline(e))pm(e.message,'err')}}
+$('pzf').onchange=async e=>{const files=[...e.target.files];e.target.value='';if(!files.length)return;if(viitor()){pm('Nu poți adăuga poze pentru o zi din viitor.','err');return}
+  const ex=pozeServer.length+(await pq('all').catch(()=>[])).filter(x=>x.sant===SANT&&x.day===day).length;
+  if(ex+files.length>MAX_POZE){pm(`Maximum ${MAX_POZE} poze pe zi. Mai poți adăuga ${Math.max(0,MAX_POZE-ex)}.`,'err');return}
+  pm('Se pregătesc pozele…');
+  try{for(const f of files){const img=await shrink(f,1600,.75),thumb=await shrink(f,320,.7);
+      await pq('add',{sant:SANT,day,img,thumb,desc:$('pzd').value.trim(),ts:Date.now()})}
+    $('pzd').value='';await renderPoze();pm(navigator.onLine?'Se trimit…':'Salvate pe telefon — se trimit când ai semnal.','okc');flushPoze()}
+  catch(x){pm('Nu am putut citi poza: '+(x.message||x),'err')}};
+let pflush=false;
+async function flushPoze(){if(pflush||!PIN)return;pflush=true;let sent=0;
+  try{for(const it of await pq('all')){
+      try{await papi('upload',{data:it.day,img:it.img,thumb:it.thumb,desc:it.desc},it.sant);await pq('del',it.k);sent++}
+      catch(e){if(offline(e))break;await pq('del',it.k);pm('O poză a fost refuzată: '+e.message,'err')}}}
+  catch(e){}
+  finally{pflush=false}
+  if(sent){pm(sent===1?'Poză trimisă ✓':sent+' poze trimise ✓','okc');loadPoze()}}
+$('pzg').onclick=async e=>{const b=e.target.closest('button');if(!b)return;$('pzt').textContent='Se încarcă…';$('pzi').removeAttribute('src');$('pzv').hidden=false;
+  if(b.dataset.k){const it=(await pq('all')).find(x=>String(x.k)===b.dataset.k);if(it){$('pzi').src='data:image/jpeg;base64,'+it.img;$('pzt').textContent=(it.desc?it.desc+' · ':'')+'netrimisă încă'}return}
+  try{const r=await papi('get',{id:b.dataset.id});$('pzi').src='data:image/jpeg;base64,'+r.img;$('pzt').textContent=r.desc}
+  catch(x){$('pzt').textContent=offline(x)?'Poza mare are nevoie de internet.':x.message}};
+$('pzx').onclick=()=>{$('pzv').hidden=true};
+
+/* ---------- echipă (cere internet) ---------- */
+const emsg=t=>$('emsg').textContent=t||'';
+function renderW(){const ws=[...workers].sort((a,b)=>(b.activ-a.activ)||a.nume.localeCompare(b.nume,'ro'));
+  $('wl').innerHTML=ws.length?ws.map(w=>`<tr data-id="${esc(w.id)}"${w.activ?'':' style="opacity:.5"'}><td>${esc(w.nume)}</td><td>${esc(w.firma)}</td><td>${w.tip==='subcontractor'?'Subcontractor':'Angajat'}</td><td class="n"><button>${w.activ?'Dezactivează':'Reactivează'}</button></td></tr>`).join(''):'<tr><td colspan="4" class="mute">Niciun muncitor încă.</td></tr>'}
+function keepWorkers(){const c=S.get('dg_login_'+SANT);if(c){c.workers=workers;S.set('dg_login_'+SANT,c)}}
+$('addf').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b&&(b.disabled=true);emsg('');
+  try{workers=await api('apiAddWorker',PIN,$('aN').value,$('aF').value,$('aT').value,SANT);keepWorkers();$('aN').value='';renderW();if(!dirty)setDay([...dayE.values()])}
+  catch(x){emsg(offline(x)?'Adăugarea de oameni are nevoie de internet.':x.message)}b&&(b.disabled=false)};
+$('wl').onclick=async e=>{const b=e.target.closest('button');if(!b)return;b.disabled=true;emsg('');
+  try{workers=await api('apiToggleWorker',PIN,b.closest('tr').dataset.id,SANT);keepWorkers();renderW();if(!dirty)setDay([...dayE.values()])}
+  catch(x){b.disabled=false;emsg(offline(x)?'Modificarea echipei are nevoie de internet.':x.message)}};
+
+/* ---------- raport (cere internet) ---------- */
+const absTxt=a=>Object.keys(MOT).filter(k=>a&&a[k]).map(k=>k+' '+a[k]).join(' · ');
+$('mp').onchange=loadMonth;
+async function loadMonth(){$('rb').innerHTML='<tr><td colspan="5" class="mute">Se încarcă…</td></tr>';
+  try{const [L,AB]=ndz(await api('apiMonth',PIN,$('mp').value,SANT,true)),by=new Map();
+    for(const d of L){const o=by.get(d.id)||{nume:d.nume,firma:d.firma,z:0,o:0,a:{}};o.z++;o.o+=d.ore;by.set(d.id,o)}
+    for(const d of AB){const o=by.get(d.id)||{nume:d.nume,firma:d.firma,z:0,o:0,a:{}};o.a[d.motiv]=(o.a[d.motiv]||0)+1;by.set(d.id,o)}
+    const R=[...by.values()].sort((a,b)=>a.nume.localeCompare(b.nume,'ro'));
+    $('kO').textContent=fmt(R.reduce((s,r)=>s+r.o,0));$('kZ').textContent=R.reduce((s,r)=>s+r.z,0);$('kM').textContent=R.length;
+    $('rb').innerHTML=R.length?R.map(r=>`<tr><td>${esc(r.nume)}</td><td>${esc(r.firma)}</td><td class="n">${r.z}</td><td class="n">${fmt(r.o)}</td><td>${esc(absTxt(r.a))}</td></tr>`).join(''):'<tr><td colspan="5" class="mute">Nimic pontat în luna asta.</td></tr>'}
+  catch(e){$('rb').innerHTML='<tr><td colspan="5" class="msg err">'+esc(offline(e)?'Raportul are nevoie de internet.':e.message)+'</td></tr>'}}
+
+/* ---------- admin (doar master) ---------- */
+const APP_LINK=location.origin+location.pathname;
+let invText='';
+function fillSites(){if(!$('sD').value)$('sD').value=iso(new Date());const t=new Date();if(!$('xB').value)$('xB').value=iso(t);if(!$('xA').value)$('xA').value=iso(new Date(t.getFullYear(),t.getMonth(),1));
+  const was=new Set([...document.querySelectorAll('#xSs input')].filter(i=>!i.checked).map(i=>i.value));
+  $('xSs').innerHTML=SANTS.map(s=>`<label><input type="checkbox" value="${esc(s)}"${was.has(s)?'':' checked'}>${esc(s)}</label>`).join('');$('dS2').innerHTML=SANTS.map(s=>`<option>${esc(s)}</option>`).join('');$('iS').innerHTML=SANTS.map(s=>`<option value="s:${esc(s)}">Șef de echipă — ${esc(s)}</option>`).join('')+'<option value="master">Master — toate șantierele</option>'}
+async function loadAdmin(){fillSites();loadFirme();loadStare();loadLaZi();$('invl').innerHTML='<tr><td colspan="5" class="mute">Se încarcă…</td></tr>';
+  try{const L=await api('apiInvites',PIN);
+    $('invl').innerHTML=L.length?L.map(x=>`<tr><td>${esc(x.cod)}</td><td>${esc(x.rol==='master'?'Master':x.santier)}</td><td>${esc(x.nume)}</td><td>${esc(x.creat)}</td><td>${esc(x.stare)}</td></tr>`).join(''):'<tr><td colspan="5" class="mute">Nicio invitație încă.</td></tr>'}
+  catch(e){$('invl').innerHTML='<tr><td colspan="5" class="msg err">'+esc(offline(e)?'Are nevoie de internet.':e.message)+'</td></tr>'}}
+$('sitef').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b&&(b.disabled=true);const m=$('smsg2');m.className='msg';m.textContent='Se adaugă…';
+  try{SANTS=await api('apiAddSite',PIN,$('sN').value,$('sS').value,$('sE').value,$('sP').value,$('sD').value);
+    const nou=$('sN').value.trim();m.className='msg okc';m.textContent='Șantierul „'+nou+'” a fost adăugat. Acum poți trimite invitația pentru el.';$('sN').value='';
+    const sl=$('sel');sl.innerHTML=SANTS.map(x=>`<option${x===SANT?' selected':''}>${esc(x)}</option>`).join('');fillSites();
+    const o=[...$('iS').options].find(o=>o.value==='s:'+nou);if(o)o.selected=true}
+  catch(x){m.className='msg err';m.textContent=offline(x)?'Are nevoie de internet.':x.message}b&&(b.disabled=false)};
+$('invf').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b&&(b.disabled=true);const m=$('imsg');m.className='msg';m.textContent='Se creează…';$('invres').hidden=true;
+  const v=$('iS').value,rol=v==='master'?'master':'sef',s=v.startsWith('s:')?v.slice(2):'';
+  try{const r=await api('apiInvite',PIN,s,rol,$('iN').value);const link=APP_LINK+'#inv='+r.cod;
+    invText='Salut'+($('iN').value.trim()?' '+$('iN').value.trim():'')+'! Ai o invitație în aplicația de pontaj DIGICABLE'+(rol==='master'?' (cont master)':' pentru șantierul '+r.santier)+'. Deschide linkul pe telefon, alege-ți un PIN și instalează aplicația: '+link+' (link valabil 7 zile, o singură folosire)';
+    $('invlink').textContent=link;$('invwa').href='https://wa.me/?text='+encodeURIComponent(invText);$('invres').hidden=false;m.textContent='';$('iN').value='';loadAdmin()}
+  catch(x){m.className='msg err';m.textContent=offline(x)?'Are nevoie de internet.':x.message}b&&(b.disabled=false)};
+/* stare pontaj: șantiere × ultimele 7 zile */
+let stEnd=null;
+async function loadStare(){const azi=iso(new Date());if(!stEnd)stEnd=azi;
+  const zile=[];for(let i=6;i>=0;i--){const d=new Date(stEnd+'T12:00');d.setDate(d.getDate()-i);zile.push(iso(d))}
+  $('stn').disabled=stEnd>=azi;
+  $('sth').innerHTML='<tr><th>Șantier</th>'+zile.map(z=>{const d=new Date(z+'T12:00');return `<th>${ZI[d.getDay()].slice(0,2)}<br>${pad(d.getDate())}.${pad(d.getMonth()+1)}</th>`}).join('')+'</tr>';
+  $('stb').innerHTML='<tr><td colspan="8" class="mute">Se încarcă…</td></tr>';
+  try{const L=await api('apiExport',PIN,'',zile[0],zile[6]),c={};
+    for(const r of L){const k=r.santier+'|'+r.data;c[k]=c[k]||{n:0,o:0};c[k].n++;c[k].o+=r.ore}
+    $('stb').innerHTML=SANTS.map(s=>'<tr><td>'+esc(s)+'</td>'+zile.map(z=>{const x=c[s+'|'+z],dum=new Date(z+'T12:00').getDay()===0;
+      if(z>azi)return '<td></td>';
+      if(x)return `<td><button type="button" class="ok" data-s="${esc(s)}" data-d="${z}" title="${x.n} oameni, ${fmt(x.o)} ore">✓ ${x.n}</button></td>`;
+      if(dum)return `<td class="dum">—</td>`;
+      return `<td><button type="button" class="no" data-s="${esc(s)}" data-d="${z}">lipsă</button></td>`}).join('')+'</tr>').join('')}
+  catch(e){$('stb').innerHTML='<tr><td colspan="8" class="msg err">'+esc(offline(e)?'Are nevoie de internet.':e.message)+'</td></tr>'}}
+$('stp').onclick=()=>{const d=new Date((stEnd||iso(new Date()))+'T12:00');d.setDate(d.getDate()-7);stEnd=iso(d);loadStare()};
+$('stn').onclick=()=>{const d=new Date(stEnd+'T12:00');d.setDate(d.getDate()+7);const a=iso(new Date());stEnd=iso(d)>a?a:iso(d);loadStare()};
+$('stb').onclick=async e=>{const b=e.target.closest('button[data-s]');if(!b)return;if(dirty){sm('Salvează întâi ziua curentă.','err');return}
+  day=b.dataset.d;const s=b.dataset.s;document.querySelector('nav button[data-v=pontaj]').click();
+  if(s!==SANT){S.set('dg_sant',s);await login(PIN,s)}else loadDay();scrollTo(0,0)};
+
+/* pontaj la zi pe șantier */
+let lzData={};
+async function loadLaZi(){const t=new Date(),azi=iso(t),p=$('lzP').value;
+  const A=p==='tot'?'2000-01-01':p==='prec'?iso(new Date(t.getFullYear(),t.getMonth()-1,1)):iso(new Date(t.getFullYear(),t.getMonth(),1));
+  const B=p==='prec'?iso(new Date(t.getFullYear(),t.getMonth(),0)):azi;
+  $('lzb').innerHTML='<tr><td colspan="5" class="mute">Se încarcă…</td></tr>';$('lzf').innerHTML='';
+  try{const L=await api('apiExport',PIN,'',A,B);lzData={};
+    for(const r of L){const s=lzData[r.santier]=lzData[r.santier]||{z:0,o:0,ult:'',om:{}};s.z++;s.o+=r.ore;if(r.data>s.ult)s.ult=r.data;
+      const k=r.nume+'|'+r.firma;s.om[k]=s.om[k]||{n:r.nume,f:r.firma,z:0,o:0};s.om[k].z++;s.om[k].o+=r.ore}
+    const names=[...new Set([...SANTS,...Object.keys(lzData)])];let TZ=0,TO=0,TM=0;
+    $('lzb').innerHTML=names.map(s=>{const x=lzData[s];if(!x)return `<tr><td>${esc(s)}</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n mute">—</td></tr>`;
+      const n=Object.keys(x.om).length;TZ+=x.z;TO+=x.o;TM+=n;
+      return `<tr class="s" data-s="${esc(s)}"><td>▸ ${esc(s)}</td><td class="n">${n}</td><td class="n">${x.z}</td><td class="n">${fmt(x.o)}</td><td class="n">${dRo(x.ult)}</td></tr>`}).join('');
+    $('lzf').innerHTML=`<tr style="font-weight:700"><td>Total</td><td class="n">${TM}</td><td class="n">${TZ}</td><td class="n">${fmt(TO)}</td><td></td></tr>`}
+  catch(e){$('lzb').innerHTML='<tr><td colspan="5" class="msg err">'+esc(offline(e)?'Are nevoie de internet.':e.message)+'</td></tr>'}}
+$('lzP').onchange=loadLaZi;
+$('lzb').onclick=e=>{const tr=e.target.closest('tr.s');if(!tr)return;const s=tr.dataset.s,open=tr.nextElementSibling?.classList.contains('d');
+  [...$('lzb').querySelectorAll('tr.d')].forEach(x=>x.remove());[...$('lzb').querySelectorAll('tr.s td:first-child')].forEach(td=>td.textContent='▸ '+td.parentElement.dataset.s);
+  if(open)return;tr.firstElementChild.textContent='▾ '+s;
+  const rows=Object.values(lzData[s].om).sort((a,b)=>a.n.localeCompare(b.n,'ro'));
+  tr.insertAdjacentHTML('afterend',rows.map(o=>`<tr class="d"><td>${esc(o.n)} · ${esc(o.f)}</td><td></td><td class="n">${o.z}</td><td class="n">${fmt(o.o)}</td><td></td></tr>`).join(''))};
+
+/* export PDF: biblioteci și font cu diacritice, din aplicație (merg și offline după prima folosire) */
+let pdfP=null;
+function loadPDF(){return pdfP||(pdfP=(async()=>{
+  const js=src=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>ko(new Error('Nu am putut încărca generatorul PDF.'));document.head.appendChild(s)});
+  await js('lib/jspdf.umd.min.js');await js('lib/jspdf.plugin.autotable.min.js');await js('lib/pdfbuild.js');
+  const bin=async u=>{const b=new Uint8Array(await (await fetch(u)).arrayBuffer());let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return s};
+  const [fR,fB]=await Promise.all([bin('lib/dejavu.ttf'),bin('lib/dejavu-Bold.ttf')]);
+  return {jsPDF:window.jspdf.jsPDF,fR,fB}})().catch(e=>{pdfP=null;throw e}))}
+
+/* export Excel */
+async function loadFirme(){try{const F=await api('apiFirme',PIN);const v=$('xF').value;
+  $('xF').innerHTML='<option value="">Toate firmele</option>'+F.map(f=>`<option>${esc(f)}</option>`).join('');$('xF').value=v}catch(e){}}
+function loadXLSX(){return window.XLSX?Promise.resolve(window.XLSX):new Promise((ok,ko)=>{const s=document.createElement('script');
+  s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=()=>ok(window.XLSX);s.onerror=()=>ko(new Error('Nu am putut încărca generatorul Excel.'));document.head.appendChild(s)})}
+const dRo=d=>d.split('-').reverse().join('.');
+function saveBlob(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+$('expf').onsubmit=async e=>{e.preventDefault();const b=e.submitter,m=$('xmsg'),sel=[...document.querySelectorAll('#xSs input:checked')].map(i=>i.value),all=sel.length===SANTS.length,s=sel.length===1?sel[0]:'',F=$('xF').value,G=$('xG').value,A=$('xA').value,B=$('xB').value;
+  if(!sel.length){m.className='msg err';m.textContent='Bifează cel puțin un șantier.';return}
+  if(A>B){m.className='msg err';m.textContent='„De la” trebuie să fie înainte de „Până la”.';return}
+  b&&(b.disabled=true);m.className='msg';m.textContent='Se pregătește…';
+  const fmtX=(b&&b.dataset.fmt)||'xlsx';
+  try{let [R,X]=await Promise.all([api('apiExport',PIN,s,A,B,true),fmtX==='pdf'?loadPDF():loadXLSX()]);let [L,AB]=ndz(R);
+    if(F){L=L.filter(r=>r.firma===F);AB=AB.filter(r=>r.firma===F)}if(!all){L=L.filter(r=>sel.includes(r.santier));AB=AB.filter(r=>sel.includes(r.santier))}
+    AB.sort((a,b)=>a.data.localeCompare(b.data)||a.nume.localeCompare(b.nume,'ro'));
+    const absRows=AB.map(r=>[dRo(r.data),ZI[new Date(r.data+'T12:00').getDay()],r.nume,r.firma,r.santier,MOT[r.motiv]||r.motiv,r.sef]);
+    const ap={};for(const r of AB){const k=r.nume+'|'+r.firma;ap[k]=ap[k]||{n:r.nume,f:r.firma};ap[k][r.motiv]=(ap[k][r.motiv]||0)+1}
+    const absSum=Object.values(ap).sort((a,b)=>a.n.localeCompare(b.n,'ro')).map(o=>[o.n,o.f,...Object.keys(MOT).map(k=>o[k]||0)]);
+    if(!L.length&&!AB.length){m.className='msg err';m.textContent='Nu există pontaj în perioada aleasă.';return}
+    const wb=fmtX==='xlsx'?X.utils.book_new():null,by={},tot=[],groups=[];
+    for(const r of L){const k=G==='firma'?(r.firma||'Fără firmă'):r.santier;(by[k]=by[k]||[]).push(r)}
+    const used=new Set(),sheetName=n=>{let b=(n||'Fără șantier').replace(/[\[\]:*?\/\\]/g,' ').slice(0,28),x=b,i=2;while(used.has(x.toLowerCase()))x=b+' '+i++;used.add(x.toLowerCase());return x};
+    for(const sn of Object.keys(by).sort((a,b)=>a.localeCompare(b,'ro'))){
+      const rows=by[sn].sort((a,b)=>a.data.localeCompare(b.data)||a.nume.localeCompare(b.nume,'ro'));
+      const aoa=[['Data','Ziua','Muncitor','Firmă','Șantier','Tip','Început','Sfârșit','Pauză (min)','Ore','Observații','Salvat de','Actualizat']];
+      for(const r of rows)aoa.push([dRo(r.data),ZI[new Date(r.data+'T12:00').getDay()],r.nume,r.firma,r.santier,r.tip,r.start,r.stop,r.pauza,r.ore,r.obs,r.sef,r.act]);
+      const sum=rows.reduce((t,r)=>t+r.ore,0);aoa.push([]);aoa.push(['TOTAL','','','','','','','','',Math.round(sum*100)/100]);
+      groups.push([sn,rows]);if(fmtX==='xlsx'){const ws=X.utils.aoa_to_sheet(aoa);ws['!cols']=[10,10,24,14,16,12,8,8,10,8,30,18,16].map(w=>({wch:w}));ws['!autofilter']={ref:'A1:M'+(rows.length+1)};
+      X.utils.book_append_sheet(wb,ws,sheetName(sn))}
+      const pw={};for(const r of rows){const o=G==='firma'?r.santier:r.firma,k=r.nume+'|'+o;pw[k]=pw[k]||{n:r.nume,f:o,z:0,o:0};pw[k].z++;pw[k].o+=r.ore}
+      for(const v of Object.values(pw).sort((a,b)=>a.n.localeCompare(b.n,'ro')))tot.push([sn,v.n,v.f,v.z,Math.round(v.o*100)/100]);
+      tot.push([sn+' — total','','',rows.length,Math.round(sum*100)/100]);tot.push([])}
+    const sub=dRo(A)+' – '+dRo(B)+(F?' · firma '+F:'')+(all?'':' · '+sel.join(', '));
+    const base='Pontaj_'+[all?'toate_santierele':sel.length<=3?sel.join('_'):sel.length+'_santiere',F].filter(Boolean).join('_').replace(/[^\w\-]+/g,'_')+'_'+A+'_'+B;
+    if(fmtX==='pdf'){const doc=buildPontajPdf(X.jsPDF,X.fR,X.fB,groups,tot,{titlu:'Pontaj DIGICABLE',sub,G,absRows,absSum,absHead:Object.values(MOT)},ZI,dRo);
+      saveBlob(doc.output('blob'),base+'.pdf');m.className='msg okc';m.textContent='Descărcat: '+base+'.pdf ('+L.length+' rânduri).';return}
+    const wt=X.utils.aoa_to_sheet([['Totaluri '+dRo(A)+' – '+dRo(B)+(F?' · firma '+F:'')+(all?'':' · '+sel.join(', '))],[],G==='firma'?['Firmă','Muncitor','Șantier','Zile','Ore']:['Șantier','Muncitor','Firmă','Zile','Ore'],...tot]);wt['!cols']=[{wch:22},{wch:24},{wch:14},{wch:6},{wch:8}];
+    X.utils.book_append_sheet(wb,wt,'Totaluri');
+    if(AB.length){const wa=X.utils.aoa_to_sheet([['Absențe '+sub],[],['Muncitor','Firmă',...Object.values(MOT)],...absSum,[],['Data','Ziua','Muncitor','Firmă','Șantier','Motiv','Salvat de'],...absRows]);
+      wa['!cols']=[10,10,24,14,16,18,18].map(w=>({wch:w}));X.utils.book_append_sheet(wb,wa,'Absențe')}
+    const name='Pontaj_'+[all?'toate_santierele':sel.length<=3?sel.join('_'):sel.length+'_santiere',F].filter(Boolean).join('_').replace(/[^\w\-]+/g,'_')+'_'+A+'_'+B+'.xlsx';
+    saveBlob(new Blob([X.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),name);
+    m.className='msg okc';m.textContent='Descărcat: '+name+' ('+L.length+' rânduri).'}
+  catch(x){m.className='msg err';m.textContent=offline(x)?'Are nevoie de internet.':x.message}
+  finally{b&&(b.disabled=false)}};
+$('xAll').onclick=()=>document.querySelectorAll('#xSs input').forEach(i=>i.checked=true);
+$('xNone').onclick=()=>document.querySelectorAll('#xSs input').forEach(i=>i.checked=false);
+document.querySelectorAll('#expf [data-p]').forEach(b=>b.onclick=()=>{const t=new Date(),p=b.dataset.p;
+  $('xA').value=p==='tot'?'2020-01-01':p==='prec'?iso(new Date(t.getFullYear(),t.getMonth()-1,1)):iso(new Date(t.getFullYear(),t.getMonth(),1));
+  $('xB').value=p==='prec'?iso(new Date(t.getFullYear(),t.getMonth(),0)):iso(t)});
+$('delf').onsubmit=async e=>{e.preventDefault();const s=$('dS2').value,m=$('dmsg');
+  if($('dC').value.trim()!==s){m.className='msg err';m.textContent='Scrie exact „'+s+'” în căsuța de confirmare.';return}
+  const b=e.submitter;b&&(b.disabled=true);m.className='msg';m.textContent='Se șterge…';
+  try{const r=await api('apiDeleteSite',PIN,s,$('dC').value);SANTS=r.santiere;$('dC').value='';
+    m.className='msg okc';m.textContent='„'+s+'” a fost șters ('+(r.sters.pontaj||0)+' rânduri de pontaj, '+(r.sters.muncitori||0)+' muncitori, '+(r.sters.sefi||0)+' șefi).';
+    if(s===SANT){S.set('dg_sant',null);await login(PIN,SANTS[0]);document.querySelector('nav button[data-v=admin]').click()}
+    else{$('sel').innerHTML=SANTS.map(x=>`<option${x===SANT?' selected':''}>${esc(x)}</option>`).join('');fillSites();loadAdmin()}}
+  catch(x){m.className='msg err';m.textContent=offline(x)?'Are nevoie de internet.':x.message}b&&(b.disabled=false)};
+$('invcopy').onclick=async()=>{try{await navigator.clipboard.writeText(invText);$('imsg').className='msg okc';$('imsg').textContent='Mesaj copiat.'}catch{$('imsg').className='msg err';$('imsg').textContent='Copierea nu e permisă; selectează linkul manual.'}};
+
+/* ---------- înscriere din invitație (#inv=COD) ---------- */
+const invCode=(location.hash.match(/^#inv=([A-Za-z0-9]+)/)||[])[1];
+if(invCode){$('login').hidden=true;$('redeem').hidden=false;
+  api('apiInviteInfo',invCode).then(r=>{$('rinfo').innerHTML='Ai o invitație pentru <b>'+esc(r.santier)+'</b>. Completează numele și alege-ți un PIN pe care îl știi doar tu.';
+    $('rN').value=r.nume||'';$('rfields').hidden=false;$('rfields').style.display='grid'})
+  .catch(e=>{$('rinfo').textContent=offline(e)?'Fără semnal. Deschide din nou linkul când ai internet.':e.message})}
+$('redeem').onsubmit=async e=>{e.preventDefault();const p=$('rP').value.trim(),m=$('rmsg');
+  if(p!==$('rP2').value.trim()){m.textContent='PIN-urile nu coincid.';return}
+  if(!/^\d{6,10}$/.test(p)){m.textContent='PIN-ul trebuie să aibă între 6 și 10 cifre.';return}
+  const b=e.submitter;b&&(b.disabled=true);m.className='msg';m.textContent='Se creează contul…';
+  try{await api('apiRedeem',invCode,$('rN').value,p);history.replaceState(null,'',location.pathname);
+    ['dg_pin','dg_sant'].forEach(k=>S.set(k,null));$('redeem').hidden=true;await login(p)}
+  catch(x){m.className='msg err';m.textContent=offline(x)?'Fără semnal. Încearcă din nou.':x.message;b&&(b.disabled=false)}};
+
+net();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
