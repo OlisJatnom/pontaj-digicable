@@ -411,7 +411,7 @@ function fillSites(){if(!$('sD').value)$('sD').value=iso(new Date());const t=new
   $('xSs').innerHTML=SANTS.map(s=>`<label><input type="checkbox" value="${esc(s)}"${was.has(s)?'':' checked'}>${esc(s)}</label>`).join('');$('dS2').innerHTML=SANTS.map(s=>`<option>${esc(s)}</option>`).join('');$('iS').innerHTML=SANTS.map(s=>`<option value="s:${esc(s)}">Șef de echipă — ${esc(s)}</option>`).join('')+'<option value="master">Master — toate șantierele</option>'}
 async function loadAdmin(){fillSites();loadPeople();if(!$('lA').value){$('lA').value=$('lB').value=iso(new Date())}if(!$('eA').value){const t=new Date();$('eA').value=iso(new Date(t.getFullYear(),t.getMonth(),1));$('eB').value=iso(t)}loadFirme();loadStare();loadLaZi();$('invl').innerHTML='<tr><td colspan="5" class="mute">Se încarcă…</td></tr>';
   try{const L=await api('apiInvites',PIN);
-    $('invl').innerHTML=L.length?L.map(x=>`<tr><td>${esc(x.cod)}</td><td>${esc(x.rol==='master'?'Master':x.santier)}</td><td>${esc(x.nume)}</td><td>${esc(x.creat)}</td><td>${esc(x.stare)}</td></tr>`).join(''):'<tr><td colspan="5" class="mute">Nicio invitație încă.</td></tr>'}
+    $('invl').innerHTML=L.length?L.map(x=>`<tr><td>${esc(x.cod)}</td><td>${esc(x.rol==='master'?'Master':x.santier)}</td><td>${esc(x.nume)}</td><td>${esc(x.creat)}</td><td>${esc(x.stare)}${x.stare==='activă'?` <button type="button" class="mini" data-inv="${esc(x.cod)}">Copiază link</button>`:''}</td></tr>`).join(''):'<tr><td colspan="5" class="mute">Nicio invitație încă.</td></tr>'}
   catch(e){$('invl').innerHTML='<tr><td colspan="5" class="msg err">'+esc(offline(e)?'Are nevoie de internet.':e.message)+'</td></tr>'}}
 $('sitef').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b&&(b.disabled=true);const m=$('smsg2');m.className='msg';m.textContent='Se adaugă…';
   try{SANTS=await api('apiAddSite',PIN,$('sN').value,$('sS').value,$('sE').value,$('sP').value,$('sD').value,[...document.querySelectorAll('#sO input:checked')].map(i=>i.value));loadPeople();
@@ -613,6 +613,8 @@ $('delf').onsubmit=async e=>{e.preventDefault();const s=$('dS2').value,m=$('dmsg
     if(s===SANT){S.set('dg_sant',null);await login(PIN,SANTS[0]);document.querySelector('nav button[data-v=admin]').click()}
     else{$('sel').innerHTML=SANTS.map(x=>`<option${x===SANT?' selected':''}>${esc(x)}</option>`).join('');fillSites();loadAdmin()}}
   catch(x){m.className='msg err';m.textContent=offline(x)?'Are nevoie de internet.':x.message}b&&(b.disabled=false)};
+$('invl').onclick=async e=>{const b=e.target.closest('button[data-inv]');if(!b)return;const link=APP_LINK+'#inv='+b.dataset.inv;
+  try{await navigator.clipboard.writeText(link);b.textContent='Copiat ✓'}catch{prompt('Copiază linkul:',link)}setTimeout(()=>b.textContent='Copiază link',2500)};
 $('invcopy').onclick=async()=>{try{await navigator.clipboard.writeText(invText);$('imsg').className='msg okc';$('imsg').textContent='Mesaj copiat.'}catch{$('imsg').className='msg err';$('imsg').textContent='Copierea nu e permisă; selectează linkul manual.'}};
 
 /* ---------- înscriere din invitație (#inv=COD) ---------- */
