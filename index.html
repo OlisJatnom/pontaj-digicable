@@ -142,6 +142,12 @@ th{font-size:13px;color:var(--mute)}.n{text-align:right;white-space:nowrap}
    <div class="g3" style="margin-top:10px"><label class="f">Mută oamenii bifați pe<select id="pTo"></select></label><span></span><button type="button" class="pri" id="pMv">Mută</button></div>
    <p class="mute" style="margin:6px 0 0">Un om e pe un singur șantier o dată. Când îl muți, pontajul de până atunci rămâne pe șantierul vechi.</p>
    <p class="msg" id="pmsg"></p></div>
+  <form class="card" id="lvf"><h2>Concediu / absență pe perioadă</h2>
+   <div class="g4"><label class="f">Om<select id="lO" required></select></label><label class="f">Tip<select id="lT"></select></label>
+   <label class="f">De la<input id="lA" type="date" required></label><label class="f">Până la<input id="lB" type="date" required></label>
+   <button class="pri" data-a="pune">Pune absența</button><button type="submit" data-a="sterge">Șterge absențele din perioadă</button></div>
+   <p class="mute" style="margin:8px 0 0">Se trec toate zilele luni–sâmbătă din interval. La șef, omul apare deja nebifat, cu motivul ales. Zilele în care a fost pontat prezent sunt sărite.</p>
+   <p class="msg" id="lmsg2"></p></form>
   <form class="card" id="sitef"><h2>Șantier nou</h2><div class="g4">
    <label class="f">Nume șantier<input id="sN" required maxlength="40" placeholder="ex. Trebsen"></label>
    <label class="f">Data de început<input id="sD" type="date" required></label>
@@ -403,7 +409,7 @@ let invText='';
 function fillSites(){if(!$('sD').value)$('sD').value=iso(new Date());const t=new Date();if(!$('xB').value)$('xB').value=iso(t);if(!$('xA').value)$('xA').value=iso(new Date(t.getFullYear(),t.getMonth(),1));
   const was=new Set([...document.querySelectorAll('#xSs input')].filter(i=>!i.checked).map(i=>i.value));
   $('xSs').innerHTML=SANTS.map(s=>`<label><input type="checkbox" value="${esc(s)}"${was.has(s)?'':' checked'}>${esc(s)}</label>`).join('');$('dS2').innerHTML=SANTS.map(s=>`<option>${esc(s)}</option>`).join('');$('iS').innerHTML=SANTS.map(s=>`<option value="s:${esc(s)}">Șef de echipă — ${esc(s)}</option>`).join('')+'<option value="master">Master — toate șantierele</option>'}
-async function loadAdmin(){fillSites();loadPeople();if(!$('eA').value){const t=new Date();$('eA').value=iso(new Date(t.getFullYear(),t.getMonth(),1));$('eB').value=iso(t)}loadFirme();loadStare();loadLaZi();$('invl').innerHTML='<tr><td colspan="5" class="mute">Se încarcă…</td></tr>';
+async function loadAdmin(){fillSites();loadPeople();if(!$('lA').value){$('lA').value=$('lB').value=iso(new Date())}if(!$('eA').value){const t=new Date();$('eA').value=iso(new Date(t.getFullYear(),t.getMonth(),1));$('eB').value=iso(t)}loadFirme();loadStare();loadLaZi();$('invl').innerHTML='<tr><td colspan="5" class="mute">Se încarcă…</td></tr>';
   try{const L=await api('apiInvites',PIN);
     $('invl').innerHTML=L.length?L.map(x=>`<tr><td>${esc(x.cod)}</td><td>${esc(x.rol==='master'?'Master':x.santier)}</td><td>${esc(x.nume)}</td><td>${esc(x.creat)}</td><td>${esc(x.stare)}</td></tr>`).join(''):'<tr><td colspan="5" class="mute">Nicio invitație încă.</td></tr>'}
   catch(e){$('invl').innerHTML='<tr><td colspan="5" class="msg err">'+esc(offline(e)?'Are nevoie de internet.':e.message)+'</td></tr>'}}
@@ -490,6 +496,8 @@ function renderPeople(){const byN=(a,b)=>a.nume.localeCompare(b.nume,'ro'),fv=$(
   $('pCnt').textContent=L.length+(L.length===1?' om':' oameni');$('pAll').checked=false;
   const ps=$('pS').value,pt=$('pTo').value;$('pS').innerHTML=siteOpts(ps);$('pTo').innerHTML=siteOpts(pt);
   $('sO').innerHTML=PEOPLE.filter(p=>p.activ).sort(byN).map(p=>`<label><input type="checkbox" value="${esc(p.id)}">${esc(p.nume)}${p.santier?` <small class="mute">(${esc(p.santier)})</small>`:''}</label>`).join('')||'<span class="mute">Adaugă întâi oameni în lista de mai sus.</span>';
+  const lo=$('lO').value;$('lO').innerHTML='<option value="">— alege —</option>'+PEOPLE.filter(p=>p.activ).sort(byN).map(p=>`<option value="${esc(p.id)}">${esc(p.nume)}${p.santier?' · '+esc(p.santier):''}</option>`).join('');$('lO').value=lo&&[...$('lO').options].some(o=>o.value===lo)?lo:'';
+  if(!$('lT').options.length)$('lT').innerHTML=Object.entries(MOT).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
   const eo=$('eO').value;$('eO').innerHTML='<option value="*">Toți oamenii</option>'+[...PEOPLE].sort(byN).map(p=>`<option value="${esc(p.id)}">${esc(p.nume)}${p.firma?' · '+esc(p.firma):''}</option>`).join('');if(eo)$('eO').value=[...$('eO').options].some(o=>o.value===eo)?eo:'*'}
 // după o schimbare în listă, echipa șantierului curent se reîncarcă (fără să piardă o zi nesalvată)
 async function refreshTeam(){if(dirty)return;try{const r=await api('apiLogin',PIN,SANT);S.set('dg_login_'+SANT,r);workers=r.workers;renderW();if(!dirty)setDay([...dayE.values()])}catch(e){}}
@@ -506,6 +514,19 @@ $('pMv').onclick=async()=>{const ids=[...document.querySelectorAll('#pl .pk:chec
   $('pMv').disabled=true;pmsg('Se mută…');
   try{PEOPLE=await api('apiAssign',PIN,ids,to);renderPeople();pmsg(ids.length+(ids.length===1?' om mutat':' oameni mutați')+(to?' pe „'+to+'”.':' la nealocați.'),'okc');refreshTeam()}
   catch(x){pmsg(offline(x)?'Are nevoie de internet.':x.message,'err')}$('pMv').disabled=false};
+
+/* ---------- concediu pe perioadă ---------- */
+$('lvf').onsubmit=async e=>{e.preventDefault();const b=e.submitter,st=b&&b.dataset.a==='sterge',m=$('lmsg2'),A=$('lA').value,B=$('lB').value,id=$('lO').value,nm=$('lO').selectedOptions[0]?.textContent.split(' · ')[0]||'';
+  if(!id){m.className='msg err';m.textContent='Alege omul.';return}
+  if(A>B){m.className='msg err';m.textContent='„De la” trebuie să fie înainte de „Până la”.';return}
+  if(st&&!confirm('Ștergi toate absențele lui '+nm+' între '+dRo(A)+' și '+dRo(B)+'?'))return;
+  b&&(b.disabled=true);m.className='msg';m.textContent='Se salvează…';
+  try{const r=await api('apiLeave',PIN,id,$('lT').value,A,B,st);
+    m.className='msg okc';m.textContent=st?(r.sterse?r.sterse+(r.sterse===1?' zi ștearsă':' zile șterse')+' pentru '+nm+'.':'Nu era nicio absență în perioada asta.')
+      :(nm+': '+MOT[$('lT').value]+', '+r.puse+(r.puse===1?' zi':' zile')+' ('+dRo(A)+' – '+dRo(B)+').'+(r.sarite.length?' Sărite (era pontat prezent): '+r.sarite.map(dRo).join(', ')+'.':''));
+    if(!dirty)loadDay()}
+  catch(x){m.className='msg err';m.textContent=offline(x)?'Are nevoie de internet.':x.message}
+  finally{b&&(b.disabled=false)}};
 
 /* ---------- evidență pe om ---------- */
 document.querySelectorAll('#evf [data-q]').forEach(b=>b.onclick=()=>{const t=new Date(),q=b.dataset.q;let A,B=iso(t);
